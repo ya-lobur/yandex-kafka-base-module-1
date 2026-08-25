@@ -4,7 +4,7 @@ import asyncio
 import logging
 from collections import defaultdict
 
-from aiokafka import AIOKafkaConsumer, TopicPartition
+from aiokafka import AIOKafkaConsumer, ConsumerRecord, TopicPartition
 
 from .models import Message
 from .serialization import deserialize_message
@@ -130,9 +130,7 @@ class BatchMessageConsumer(BaseMessageConsumer):
         self.fetch_min_bytes = fetch_min_bytes
         self.fetch_max_wait_ms = fetch_max_wait_ms
 
-    async def _collect_batch(
-        self,
-    ) -> dict[TopicPartition, list[object]]:
+    async def _collect_batch(self) -> dict[TopicPartition, list[ConsumerRecord]]:
         """Накопить записи до минимального размера batch.
 
         В aiokafka асинхронным эквивалентом poll является getmany(). Один вызов
@@ -140,7 +138,7 @@ class BatchMessageConsumer(BaseMessageConsumer):
         в памяти до минимального размера пачки.
         """
 
-        records_by_partition: defaultdict[TopicPartition, list[object]] = defaultdict(list)
+        records_by_partition: defaultdict[TopicPartition, list[ConsumerRecord]] = defaultdict(list)
 
         while sum(len(records) for records in records_by_partition.values()) < (self.min_batch_size):
             try:
@@ -160,7 +158,7 @@ class BatchMessageConsumer(BaseMessageConsumer):
 
     async def _process_batch(
         self,
-        records_by_partition: dict[TopicPartition, list[object]],
+        records_by_partition: dict[TopicPartition, list[ConsumerRecord]],
     ) -> None:
         """Обработать batch и зафиксировать безопасные offsets одним commit."""
 

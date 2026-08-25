@@ -4,6 +4,7 @@ import asyncio
 import logging
 
 from aiokafka import AIOKafkaProducer
+from aiokafka.structs import RecordMetadata
 
 from .models import Message
 from .serialization import MessageSerializationError, serialize_message
@@ -17,7 +18,7 @@ async def _send_with_retries(
     message: Message,
     payload: bytes,
     retries: int,
-) -> object:
+) -> RecordMetadata:
     """Отправить сообщение с ограниченным числом повторных попыток.
 
     Клиент повторяет большинство ошибок до request_timeout_ms,
