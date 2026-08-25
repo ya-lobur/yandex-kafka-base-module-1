@@ -9,6 +9,8 @@ dependencies = [
     "typer>=0.16",
 ]
 
+[project.scripts]
+kafka-app = "kafka_app.cli:main"
 
 [dependency-groups]
 dev = [
